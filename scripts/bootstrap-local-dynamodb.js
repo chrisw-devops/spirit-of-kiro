@@ -44,7 +44,10 @@ async function bootstrapLocalDynamoDB() {
   // Read and parse the CloudFormation template
   console.log(`📋 Reading template file: ${TEMPLATE_PATH}`);
   const templateContent = readFileSync(TEMPLATE_PATH, 'utf8');
-  const template = parse(templateContent);
+  
+  // Remove the Outputs section to avoid CloudFormation intrinsic function parsing issues
+  const resourcesOnly = templateContent.split('Outputs:')[0];
+  const template = parse(resourcesOnly);
   
   // Extract table definitions from the template
   const tables = Object.entries(template.Resources)
