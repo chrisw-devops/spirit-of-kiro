@@ -14,6 +14,7 @@ export class PhysicsSystem {
   private lastTimestamp: number = 0;
   private animationFrameId: number | null = null;
   private hasActivePhysics: Ref<boolean>;
+  private isTabVisible: boolean = true;
 
   private physicsObjects = computed(() => this.objects.value.filter(obj => obj.physics))
   private walls = computed(() => this.objects.value.filter(obj => obj.physics && obj.physics.mass == Infinity))
@@ -27,6 +28,9 @@ export class PhysicsSystem {
     const self = this;
     this.gameStore = useGameStore();
 
+    // Listen for visibility changes to handle tab switching
+    this.setupVisibilityHandlers();
+
     // Watch activeObjects to control physics loop
     watch(this.activeObjects, (newActiveObjects) => {
       if(newActiveObjects.length > 0 && hasActivePhysics.value == false) {
@@ -39,6 +43,15 @@ export class PhysicsSystem {
         self.stop();
       }
     })
+  }
+
+  private setupVisibilityHandlers() {
+    // Handle page visibility changes (tab switching)
+    document.addEventListener('visibilitychange', this.handleVisibilityChange);
+
+    // Handle window focus/blur as backup for older browsers
+    window.addEventListener('focus', this.handleWindowFocus);
+    window.addEventListener('blur', this.handleWindowBlur);
   }
 
   start() {
@@ -58,17 +71,52 @@ export class PhysicsSystem {
     }
   }
 
+  destroy() {
+    this.stop();
+    // Clean up event listeners
+    document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+    window.removeEventListener('focus', this.handleWindowFocus);
+    window.removeEventListener('blur', this.handleWindowBlur);
+  }
+
+  private handleVisibilityChange = () => {
+    if (document.hidden) {
+      this.isTabVisible = false;
+    } else {
+      this.isTabVisible = true;
+      this.lastTimestamp = performance.now();
+    }
+  };
+
+  private handleWindowFocus = () => {
+    this.isTabVisible = true;
+    this.lastTimestamp = performance.now();
+  };
+
+  private handleWindowBlur = () => {
+    this.isTabVisible = false;
+  };
+
   private update(timestamp: number) {
     // Calculate delta time in seconds
     let deltaTime = (timestamp - this.lastTimestamp) / 1000;
-    this.lastTimestamp = timestamp;
+    
+    // If tab was not visible, reset timestamp to prevent large delta jumps
+    if (!this.isTabVisible) {
+      deltaTime = 0;
+      this.lastTimestamp = timestamp;
+    } else {
+      this.lastTimestamp = timestamp;
+    }
     
     // Cap delta time to prevent physics instability from large jumps
     const MAX_DELTA_TIME = 1/30; // Cap at ~33ms (30 FPS equivalent)
     deltaTime = Math.min(deltaTime, MAX_DELTA_TIME);
     
-    // Update physics for all objects
-    this.updatePhysics(deltaTime);
+    // Only update physics if we have a reasonable delta time
+    if (deltaTime > 0) {
+      this.updatePhysics(deltaTime);
+    }
     
     // Continue the loop
     this.animationFrameId = requestAnimationFrame(this.update.bind(this));
