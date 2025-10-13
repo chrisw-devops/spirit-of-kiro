@@ -1,12 +1,29 @@
+<script setup lang="ts">
+const openSourceCode = () => {
+  window.open('https://github.com/kirodotdev/spirit-of-kiro/', '_blank')
+}
+
+const openGuide = () => {
+  window.open('https://kiro.dev/docs/guides/learn-by-playing/', '_blank')
+}
+</script>
+
 <template>
   <div class="home">
     <div class="hero">
       <div class="hero-content">
         <div class="hero-text">
           <h1>Spirit of Kiro</h1>
-          <router-link to="/play" class="play-button">
-            Enter
-          </router-link>
+          <p class="tagline">Imagine endless possibilities</p>
+          <div class="button-group">
+            <router-link to="/play" class="play-button">
+              Start Exploring
+            </router-link>
+            <div class="utility-buttons">
+              <button class="source-button" @click="openSourceCode">Source</button>
+              <button class="guide-button" @click="openGuide">Guide</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -66,7 +83,99 @@ h1 {
 }
 
 .play-button:hover {
-  background: #45a049;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 25px rgba(76, 175, 80, 0.3);
+  background: linear-gradient(135deg, #45a049 0%, #4CAF50 100%);
+}
+
+.button-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.utility-buttons {
+  display: flex;
+  gap: 1rem;
+}
+
+.source-button {
+  padding: 0.8rem 2rem;
+  background-color: #2196F3;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 500;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  text-decoration: none;
+  display: inline-block;
+  box-shadow: 0 2px 10px rgba(33, 150, 243, 0.2);
+}
+
+.source-button:hover {
+  background-color: #1976D2;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+}
+
+.guide-button {
+  padding: 0.8rem 2rem;
+  background-color: #FF9800;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 500;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  text-decoration: none;
+  display: inline-block;
+  box-shadow: 0 2px 10px rgba(255, 152, 0, 0.2);
+}
+
+.guide-button:hover {
+  background-color: #F57C00;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);
+}
+
+.hero-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.hero-text {
+  flex: 1;
+  position: relative;
+}
+
+.ghost-image {
+  width: 180px;
+  height: auto;
+  filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.2));
+  position: absolute;
+  left: -160px;
+  top: 0;
+  animation: float 2s ease-in-out infinite;
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+  100% {
+    transform: translateY(0);
+  }
 }
 
 @media (max-width: 768px) {
@@ -77,6 +186,17 @@ h1 {
   .play-button {
     padding: 0.8rem 2rem;
     font-size: 1.1rem;
+  }
+
+  .utility-buttons {
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .source-button,
+  .guide-button {
+    padding: 0.7rem 1.5rem;
+    font-size: 0.9rem;
   }
 
   .utility-buttons {

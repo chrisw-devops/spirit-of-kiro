@@ -37,6 +37,7 @@
 # Start both client and server in development mode
 bun dev
 
+<<<<<<< HEAD
 # Install dependencies across all components
 bun install
 ```
@@ -47,12 +48,24 @@ cd client
 bun install          # Install dependencies
 bun run dev          # Start development server
 bun run build        # Build for production
+=======
+# Install dependencies across all packages
+bun install
+```
+
+### Client Commands
+```bash
+cd client
+bun run dev          # Start development server
+bun run build        # Production build
+>>>>>>> d95095fcb83835314f967e65002a535d9c6e0efa
 bun run preview      # Preview production build
 bun run test:unit    # Run unit tests
 bun run lint         # Lint and fix code
 bun run format       # Format code with Prettier
 ```
 
+<<<<<<< HEAD
 ### Server (WebSocket)
 ```bash
 cd server
@@ -92,3 +105,30 @@ podman exec server bun run /app/bootstrap-local-dynamodb.js
 - Event-driven communication between systems
 - Reactive state management with Pinia
 - WebSocket message-based server communication
+=======
+### Server Commands
+```bash
+cd server
+bun --watch server.ts           # Start server with hot reload
+bun test                        # Run tests with JUnit output
+bun run bootstrap-dynamodb      # Setup local DynamoDB tables
+```
+
+### Infrastructure Setup
+```bash
+# Deploy Cognito resources
+./scripts/deploy-cognito.sh game-auth
+
+# Start containerized stack
+podman compose build && podman compose up --watch
+
+# Bootstrap local DynamoDB (first time only)
+podman exec server bun run /app/bootstrap-local-dynamodb.js
+```
+
+## Code Quality
+- **ESLint**: Linting with Vue and TypeScript configurations
+- **Prettier**: Code formatting
+- **TypeScript**: Strict type checking enabled
+- **Vitest**: Unit testing with coverage reporting
+>>>>>>> d95095fcb83835314f967e65002a535d9c6e0efa
