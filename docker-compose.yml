@@ -10,34 +10,35 @@ networks:
           gateway: 169.254.170.1
 
 services:
-  # This container vends credentials to your containers
-  ecs-local-endpoints:
-    # The Amazon ECS Local Container Endpoints Docker Image
-    image: amazon/amazon-ecs-local-container-endpoints
-    volumes:
-      # Mount /var/run so we can access docker.sock and talk to Docker
-      #- /var/run:/var/run
-      # Mount the shared configuration directory, used by the AWS CLI and AWS SDKs
-      # On Windows, this directory can be found at "%UserProfile%\.aws"
-      # In the endpoints image, $HOME is set to /home.
-      - $HOME/.aws/:/home/.aws/
-    environment:
-      # You can change which AWS CLI Profile is used
-      AWS_PROFILE: "default"
-    networks:
-      credentials_network:
-        # This special IP address is recognized by the AWS SDKs and AWS CLI
-        ipv4_address: "169.254.170.2"
+  # This container vends credentials to your containers (disabled for local dev)
+  # ecs-local-endpoints:
+  #   # The Amazon ECS Local Container Endpoints Docker Image
+  #   image: amazon/amazon-ecs-local-container-endpoints
+  #   volumes:
+  #     # Mount /var/run so we can access docker.sock and talk to Docker
+  #     #- /var/run:/var/run
+  #     # Mount the shared configuration directory, used by the AWS CLI and AWS SDKs
+  #     # On Windows, this directory can be found at "%UserProfile%\.aws"
+  #     # In the endpoints image, $HOME is set to /home.
+  #     - $HOME/.aws/:/home/.aws/
+  #   environment:
+  #     # Pass through your temporary credentials
+  #     AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+  #     AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+  #     AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN}
+  #     AWS_REGION: us-west-2
+  #   networks:
+  #     credentials_network:
+  #       # This special IP address is recognized by the AWS SDKs and AWS CLI
+  #       ipv4_address: "169.254.170.2"
 
   # Storage for game data
   dynamodb-local:
-    command: "-jar DynamoDBLocal.jar -sharedDb -dbPath ./data"
+    command: "-jar DynamoDBLocal.jar -sharedDb -inMemory"
     image: "amazon/dynamodb-local:latest"
     container_name: dynamodb-local
     ports:
       - "8000:8000"
-    volumes:
-      - "./docker/dynamodb:/home/dynamodblocal/data"
     working_dir: /home/dynamodblocal
     networks:
       credentials_network:
@@ -55,18 +56,15 @@ services:
       # We must wait for the DB to available
       dynamodb-local:
         condition: service_started
-      ecs-local-endpoints:
-        condition: service_started
     env_file:
       - dev.env
     environment:
       AWS_REGION: us-west-2
       DYNAMODB_ENDPOINT: http://dynamodb-local:8000
-      # This ENV VAR enables credentials
-      # Set it to "/creds" or "/role/<role name>"
-      AWS_CONTAINER_CREDENTIALS_RELATIVE_URI: "/creds"
-      # Enables V3 Metadata
-      ECS_CONTAINER_METADATA_URI: "http://169.254.170.2/v3"
+      # Pass through your AWS credentials from environment
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN}
     networks:
       credentials_network:
         ipv4_address: "169.254.170.4"
