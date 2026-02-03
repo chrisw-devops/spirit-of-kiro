@@ -1,5 +1,5 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, PutCommand, GetCommand, UpdateCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, PutCommand, GetCommand, UpdateCommand, QueryCommand, DeleteCommand } from '@aws-sdk/lib-dynamodb';
 import { DYNAMODB_CONFIG } from '../config';
 
 const client = new DynamoDBClient(DYNAMODB_CONFIG);
@@ -8,6 +8,7 @@ const docClient = DynamoDBDocumentClient.from(client);
 const USERS_TABLE = DYNAMODB_CONFIG.tables.users;
 const USERNAMES_TABLE = DYNAMODB_CONFIG.tables.usernames;
 const PERSONA_TABLE = DYNAMODB_CONFIG.tables.persona;
+const PASSWORD_RESET_TOKENS_TABLE = DYNAMODB_CONFIG.tables.passwordResetTokens;
 
 export async function createUser(userId: string, username: string, hashedPassword: string) {
   // First check if username exists
@@ -133,4 +134,62 @@ export async function getPersonaDetails(userId: string): Promise<Record<string, 
   }
   
   return details;
+}
+
+export async function getUserByEmail(email: string) {
+  // Email is stored as the username in this system
+  return getUser(email);
+}
+
+export async function savePasswordResetToken(email: string, token: string, expiresAt: string) {
+  const command = new PutCommand({
+    TableName: PASSWORD_RESET_TOKENS_TABLE,
+    Item: {
+      token,
+      email,
+      expiresAt,
+      createdAt: new Date().toISOString()
+    }
+  });
+
+  await docClient.send(command);
+  return { token, email, expiresAt };
+}
+
+export async function getPasswordResetToken(token: string) {
+  const command = new GetCommand({
+    TableName: PASSWORD_RESET_TOKENS_TABLE,
+    Key: {
+      token
+    }
+  });
+
+  const result = await docClient.send(command);
+  return result.Item;
+}
+
+export async function deletePasswordResetToken(token: string) {
+  const command = new DeleteCommand({
+    TableName: PASSWORD_RESET_TOKENS_TABLE,
+    Key: {
+      token
+    }
+  });
+
+  await docClient.send(command);
+}
+
+export async function updateUserPassword(userId: string, hashedPassword: string) {
+  const command = new UpdateCommand({
+    TableName: USERS_TABLE,
+    Key: {
+      userId
+    },
+    UpdateExpression: 'SET password = :password',
+    ExpressionAttributeValues: {
+      ':password': hashedPassword
+    }
+  });
+
+  await docClient.send(command);
 }

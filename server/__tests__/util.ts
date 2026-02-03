@@ -68,7 +68,7 @@ export async function signinUser(socket: WebSocket, user: any): Promise<{ userId
 export async function setupDatabase() {
   const client = new DynamoDBClient(DYNAMODB_CONFIG);
   // Check and delete existing tables
-  const tables = ['Users', 'Usernames', 'Items', 'Inventory', 'Location', 'Persona'];
+  const tables = ['Users', 'Usernames', 'Items', 'Inventory', 'Location', 'Persona', 'PasswordResetTokens'];
 
   for (const table of tables) {
     try {
@@ -179,6 +179,21 @@ export async function setupDatabase() {
       AttributeDefinitions: [
         { AttributeName: 'userId', AttributeType: 'S' },
         { AttributeName: 'detail', AttributeType: 'S' }
+      ],
+      ProvisionedThroughput: {
+        ReadCapacityUnits: 5,
+        WriteCapacityUnits: 5
+      }
+    }));
+
+    // Create PasswordResetTokens table
+    await client.send(new CreateTableCommand({
+      TableName: 'PasswordResetTokens',
+      KeySchema: [
+        { AttributeName: 'token', KeyType: 'HASH' }
+      ],
+      AttributeDefinitions: [
+        { AttributeName: 'token', AttributeType: 'S' }
       ],
       ProvisionedThroughput: {
         ReadCapacityUnits: 5,
