@@ -14,6 +14,7 @@ export class PhysicsSystem {
   private lastTimestamp: number = 0;
   private animationFrameId: number | null = null;
   private hasActivePhysics: Ref<boolean>;
+  private boundVisibilityChangeHandler: () => void;
 
   private physicsObjects = computed(() => this.objects.value.filter(obj => obj.physics))
   private walls = computed(() => this.objects.value.filter(obj => obj.physics && obj.physics.mass == Infinity))
@@ -26,6 +27,9 @@ export class PhysicsSystem {
     this.lastTimestamp = performance.now();
     const self = this;
     this.gameStore = useGameStore();
+
+    // Bind visibility change handler for cleanup
+    this.boundVisibilityChangeHandler = this.handleVisibilityChange.bind(this);
 
     // Watch activeObjects to control physics loop
     watch(this.activeObjects, (newActiveObjects) => {
@@ -41,10 +45,20 @@ export class PhysicsSystem {
     })
   }
 
+  private handleVisibilityChange() {
+    // Reset lastTimestamp when tab becomes visible to prevent large delta time spikes
+    if (document.visibilityState === 'visible') {
+      this.lastTimestamp = performance.now();
+    }
+  }
+
   start() {
     if (this.animationFrameId !== null) {
       return; // Already running
     }
+    
+    // Listen for visibility changes to reset timestamp when tab is resumed
+    document.addEventListener('visibilitychange', this.boundVisibilityChangeHandler);
     
     // Start the physics loop
     this.lastTimestamp = performance.now();
@@ -56,6 +70,9 @@ export class PhysicsSystem {
       cancelAnimationFrame(this.animationFrameId);
       this.animationFrameId = null;
     }
+    
+    // Remove visibility change listener when physics loop stops
+    document.removeEventListener('visibilitychange', this.boundVisibilityChangeHandler);
   }
 
   private update(timestamp: number) {
