@@ -40,6 +40,10 @@
             Login
           </button>
 
+          <router-link to="/forgot-password" class="forgot-password-link">
+            Forgot Password?
+          </router-link>
+
           <router-link to="/signup" class="toggle-button">
             Need an account? Sign Up
           </router-link>
@@ -264,6 +268,23 @@ input:focus {
 }
 
 .toggle-button:hover {
+  text-decoration: underline;
+}
+
+.forgot-password-link {
+  background: none;
+  border: none;
+  color: #888;
+  cursor: pointer;
+  padding: 0.25rem;
+  font-size: 0.85rem;
+  text-decoration: none;
+  text-align: center;
+  transition: color 0.3s;
+}
+
+.forgot-password-link:hover {
+  color: #4CAF50;
   text-decoration: underline;
 }
 

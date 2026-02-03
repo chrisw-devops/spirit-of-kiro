@@ -3,6 +3,8 @@ import HomeView from '../views/HomeView.vue'
 import SignInView from '../views/SignInView.vue'
 import SignUpView from '../views/SignUpView.vue'
 import GameView from '../views/GameView.vue'
+import ForgotPasswordView from '../views/ForgotPasswordView.vue'
+import ResetPasswordView from '../views/ResetPasswordView.vue'
 import { useGameStore } from '../stores/game'
 import { watch } from 'vue'
 
@@ -41,6 +43,16 @@ const router = createRouter({
       }
     },
     {
+      path: '/forgot-password',
+      name: 'forgot-password',
+      component: ForgotPasswordView
+    },
+    {
+      path: '/reset-password/:token',
+      name: 'reset-password',
+      component: ResetPasswordView
+    },
+    {
       path: '/play',
       name: 'game',
       component: GameView,
@@ -64,8 +76,8 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   const gameStore = useGameStore()
 
-  // Always allow access to home and auth routes
-  if (to.name === 'home' || to.name === 'signin' || to.name === 'signup') {
+  // Always allow access to home, auth routes, and password reset routes
+  if (to.name === 'home' || to.name === 'signin' || to.name === 'signup' || to.name === 'forgot-password' || to.name === 'reset-password') {
     next()
     return
   }

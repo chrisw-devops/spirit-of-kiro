@@ -86,4 +86,19 @@ export interface BuyDiscardedMessage {
     };
 }
 
-export type WebSocketMessage = SignupMessage | SigninMessage | PullItemMessage | ListInventoryMessage | DiscardItemMessage | MoveItemMessage | UseSkillMessage | SellItemMessage | FetchPersonaMessage | PeekDiscardedMessage | BuyDiscardedMessage;
+export interface RequestPasswordResetMessage {
+    type: 'request-password-reset';
+    body: {
+        email: string;
+    };
+}
+
+export interface ConfirmPasswordResetMessage {
+    type: 'confirm-password-reset';
+    body: {
+        token: string;
+        newPassword: string;
+    };
+}
+
+export type WebSocketMessage = SignupMessage | SigninMessage | PullItemMessage | ListInventoryMessage | DiscardItemMessage | MoveItemMessage | UseSkillMessage | SellItemMessage | FetchPersonaMessage | PeekDiscardedMessage | BuyDiscardedMessage | RequestPasswordResetMessage | ConfirmPasswordResetMessage;

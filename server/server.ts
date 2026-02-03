@@ -12,8 +12,10 @@ import handleSellItem from './handlers/sell-item';
 import handleFetchPersona from './handlers/fetch-persona';
 import handlePeekDiscarded from './handlers/peek-discarded';
 import handleBuyDiscarded from './handlers/buy-discarded';
+import handleRequestPasswordReset from './handlers/request-password-reset';
+import handleConfirmPasswordReset from './handlers/confirm-password-reset';
 import { formatMessage } from './utils/message';
-import { WebSocketMessage, SignupMessage, SigninMessage, PullItemMessage, ListInventoryMessage, DiscardItemMessage, MoveItemMessage, UseSkillMessage, SellItemMessage, FetchPersonaMessage, PeekDiscardedMessage, BuyDiscardedMessage, ConnectionState } from './types';
+import { WebSocketMessage, SignupMessage, SigninMessage, PullItemMessage, ListInventoryMessage, DiscardItemMessage, MoveItemMessage, UseSkillMessage, SellItemMessage, FetchPersonaMessage, PeekDiscardedMessage, BuyDiscardedMessage, RequestPasswordResetMessage, ConfirmPasswordResetMessage, ConnectionState } from './types';
 import * as config from './config';
 
 interface WebSocketData {
@@ -141,6 +143,14 @@ export default {
           break;
         case 'buy-discarded':
           result = await handleBuyDiscarded(ws.data.state, data as BuyDiscardedMessage);
+          ws.send(formatMessage(result.type, result.body));
+          break;
+        case 'request-password-reset':
+          result = await handleRequestPasswordReset(ws.data.state, data as RequestPasswordResetMessage);
+          ws.send(formatMessage(result.type, result.body));
+          break;
+        case 'confirm-password-reset':
+          result = await handleConfirmPasswordReset(ws.data.state, data as ConfirmPasswordResetMessage);
           ws.send(formatMessage(result.type, result.body));
           break;
         default:

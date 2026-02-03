@@ -39,7 +39,8 @@ export const DYNAMODB_CONFIG = {
     location: getEnv('DYNAMODB_TABLE_LOCATION') || 'Location',
     users: getEnv('DYNAMODB_TABLE_USERS') || 'Users',
     usernames: getEnv('DYNAMODB_TABLE_USERNAMES') || 'Usernames',
-    persona: getEnv('DYNAMODB_TABLE_PERSONA') || 'Persona'
+    persona: getEnv('DYNAMODB_TABLE_PERSONA') || 'Persona',
+    passwordResetTokens: getEnv('DYNAMODB_TABLE_PASSWORD_RESET_TOKENS') || 'PasswordResetTokens'
   }
 };
 
